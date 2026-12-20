@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Врятуй Різдво! — 1 та 2 ознаки рівності трикутників (7 клас)</title>
+  <!-- Tailwind CSS для адаптивної верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Nunito для чіткого та дружнього інтерфейсу -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #09152b 0%, #102a54 55%, #1c4678 100%);
+      color: #ffffff;
+    }
+
+    /* Полотна для снігу та конфеті */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 60; }
+
+    /* Кольорова гірлянда вгорі */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .bulb {
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin-top: 6px;
+      position: relative;
+      animation: twinkle 1.7s infinite alternate ease-in-out;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 3px;
+      width: 8px;
+      height: 7px;
+      background: #1f2937;
+      border-radius: 2px;
+    }
+    .bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 14px #ff4d4d; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 14px #ffd166; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #06d6a0; box-shadow: 0 0 14px #06d6a0; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 0 14px #4cc9f0; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Святкові кнопки */
+    .btn-festive {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-festive:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-festive:active {
+      transform: translateY(2px);
+    }
+
+    /* Біла контрастна картка */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.97);
+      color: #1e293b;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Анімації */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes lidFly {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      55% { transform: translateY(-58px) rotate(-20deg); opacity: 1; }
+      100% { transform: translateY(-115px) rotate(-35deg); opacity: 0; }
+    }
+    .lid-open { animation: lidFly 0.85s ease-out forwards; }
+
+    @keyframes toyPop {
+      0% { transform: translateY(22px) scale(0.2); opacity: 0; }
+      60% { transform: translateY(-32px) scale(1.25); opacity: 1; }
+      100% { transform: translateY(-16px) scale(1); opacity: 1; }
+    }
+    .toy-pop { animation: toyPop 0.9s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .float-slow { animation: floatSlow 3s ease-in-out infinite; }
+
+    /* Декоративний засніжений пейзаж з будиночками та ялинками */
+    .scenery-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    input[type="text"], input[type="number"] {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+  <!-- Гірлянда -->
+  <div class="garland" id="garland"></div>
+
+  <!-- Анімований сніг -->
+  <canvas id="snow-canvas"></canvas>
+  <!-- Конфеті для фіналу -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Фонові засніжені пагорби, будиночки та ялинки -->
+  <svg class="scenery-bottom" viewBox="0 0 1440 190" preserveAspectRatio="none" height="145">
+    <path d="M0,120 Q220,55 480,115 T960,100 T1440,125 L1440,190 L0,190 Z" fill="#bfdbfe" opacity="0.22"/>
+    <path d="M0,145 Q360,88 720,138 T1440,130 L1440,190 L0,190 Z" fill="#eff6ff" opacity="0.92"/>
+    <!-- Лівий будиночок -->
+    <g transform="translate(115, 86)">
+      <rect x="0" y="24" width="56" height="42" fill="#92400e" rx="2"/>
+      <polygon points="-8,26 28,0 64,26" fill="#dc2626"/>
+      <polygon points="-4,26 28,3 60,26" fill="#ffffff" opacity="0.85"/>
+      <rect x="10" y="36" width="14" height="14" fill="#fef08a" rx="2"/>
+      <rect x="34" y="38" width="12" height="28" fill="#451a03" rx="2"/>
+    </g>
+    <!-- Ліва ялинка з вогниками -->
+    <g transform="translate(36, 48)">
+      <polygon points="34,0 6,52 62,52" fill="#166534"/>
+      <polygon points="34,26 0,88 68,88" fill="#14532d"/>
+      <circle cx="24" cy="40" r="3.5" fill="#fbbf24"/>
+      <circle cx="44" cy="54" r="3.5" fill="#ef4444"/>
+      <circle cx="22" cy="70" r="3.5" fill="#38bdf8"/>
+      <rect x="28" y="88" width="12" height="16" fill="#78350f"/>
+    </g>
+    <!-- Правий будиночок -->
+    <g transform="translate(1220, 82)">
+      <rect x="0" y="26" width="60" height="44" fill="#78350f" rx="2"/>
+      <polygon points="-8,28 30,0 68,28" fill="#b91c1c"/>
+      <polygon points="-4,28 30,4 64,28" fill="#ffffff" opacity="0.85"/>
+      <rect x="12" y="38" width="14" height="14" fill="#fef08a" rx="2"/>
+      <rect x="34" y="38" width="14" height="14" fill="#fef08a" rx="2"/>
+    </g>
+    <!-- Права ялинка з вогниками -->
+    <g transform="translate(1325, 42)">
+      <polygon points="38,0 8,58 68,58" fill="#15803d"/>
+      <polygon points="38,28 0,94 76,94" fill="#166534"/>
+      <circle cx="30" cy="42" r="3.5" fill="#ef4444"/>
+      <circle cx="48" cy="58" r="3.5" fill="#fbbf24"/>
+      <circle cx="26" cy="76" r="3.5" fill="#4ade80"/>
+      <rect x="32" y="94" width="12" height="18" fill="#78350f"/>
+    </g>
+  </svg>
+
+  <!-- Кнопка звуку -->
+  <button id="sound-toggle" title="Увімкнути або вимкнути звук"
+    class="fixed top-9 right-3 sm:right-5 z-40 bg-white/95 hover:bg-white text-slate-900 font-extrabold px-3 py-2 rounded-2xl shadow-lg border-2 border-amber-400 flex items-center gap-1.5 text-sm sm:text-base btn-festive cursor-pointer">
+    <span id="sound-icon">🔊</span>
+    <span class="hidden sm:inline" id="sound-label">Звук: ВКЛ</span>
+  </button>
+
+  <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-start pt-12 pb-20 px-3 sm:px-6 w-full max-w-4xl mx-auto">
+
+    <!-- ==================== 1. СТАРТОВИЙ ЕКРАН ==================== -->
+    <section id="start-screen" class="w-full flex flex-col items-center text-center animate-pop mt-1 sm:mt-4">
+      <div class="inline-flex items-center gap-2 bg-red-600/95 text-white px-4 py-1.5 rounded-full text-xs sm:text-base font-extrabold shadow-md border-2 border-amber-300 mb-2">
+        ❄️ Геометрія • 7 клас • 1 та 2 ознаки рівності трикутників ❄️
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-black tracking-tight drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] text-amber-300 mb-2">
+        🎄 Врятуй Різдво! 🎁
+      </h1>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-8 w-full max-w-2xl mt-2 flex flex-col items-center">
+        <!-- Мультяшний зелений бешкетник -->
+        <div id="start-mascot" class="w-32 h-32 sm:w-40 sm:h-40 float-slow mb-2"></div>
+
+        <p class="text-base sm:text-xl font-bold text-slate-700 leading-relaxed mb-4">
+          Ой лишенько! <span class="text-emerald-700 font-black">Зелений пухнастий бешкетник</span> викрав усі
+          <span class="text-red-600 font-black">10 різдвяних подарунків</span>!
+          Виконай 10 завдань із геометрії, щоб повернути подарунки та врятувати свято!
+        </p>
+
+        <!-- Поле для імені учня (для диплома) -->
+        <div class="w-full max-w-md mb-5">
+          <label for="player-name" class="block text-sm font-extrabold text-slate-600 mb-1.5 text-left pl-2">
+            ✍️ Твоє ім’я (для святкового диплома, необов’язково):
+          </label>
+          <input id="player-name" type="text" maxlength="30" placeholder="Наприклад: Оленка або Максим"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-blue-500 focus:outline-none text-lg font-bold text-slate-900 bg-sky-50/60" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full mb-5 text-xs sm:text-sm font-extrabold text-slate-700">
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5">
+            <div class="text-2xl mb-1">📐</div>
+            Чіткі схеми
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+            <div class="text-2xl mb-1">💡</div>
+            Підказки
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5">
+            <div class="text-2xl mb-1">🏆</div>
+            Іменний диплом
+          </div>
+        </div>
+
+        <button id="start-btn"
+          class="btn-festive w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 text-white text-2xl sm:text-3xl font-black shadow-[0_6px_0_#991b1b] border-2 border-amber-300 cursor-pointer">
+          🚀 Почати гру!
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ІГРОВИЙ ЕКРАН ==================== -->
+    <section id="game-screen" class="w-full hidden flex-col items-center">
+      <!-- Верхня панель прогресу -->
+      <div class="w-full bg-slate-900/75 backdrop-blur-md border-2 border-amber-300/80 rounded-3xl p-3 sm:p-4 mb-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🎁</span>
+            <span id="gift-counter" class="text-lg sm:text-2xl font-black text-amber-300">Подарунків: 0/10</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-sky-100 bg-white/10 px-3 py-1 rounded-full">
+            Завдання <span id="current-q-num">1</span> з 10
+          </div>
+        </div>
+
+        <!-- Шкала прогресу -->
+        <div class="w-full h-4 bg-slate-700/90 rounded-full overflow-hidden border border-slate-500 mb-3">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-500 transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <!-- 10 іконок подарунків -->
+        <div id="gift-icons-row" class="grid grid-cols-10 gap-1 sm:gap-2"></div>
+      </div>
+
+      <!-- Картка завдання + бешкетник -->
+      <div class="w-full flex flex-col sm:flex-row gap-4 items-stretch">
+        <div class="sm:w-36 flex sm:flex-col items-center justify-center bg-white/15 backdrop-blur-sm border-2 border-white/30 rounded-3xl p-2 sm:p-3 shrink-0">
+          <div id="game-mascot" class="w-20 h-20 sm:w-28 sm:h-28"></div>
+          <p id="mascot-speech" class="text-xs sm:text-sm font-extrabold text-amber-200 text-center ml-2 sm:ml-0 sm:mt-1 leading-tight">
+            «Хе-хе, спробуй розв’яжи!»
+          </p>
+        </div>
+
+        <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-7 flex-1 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="q-badge" class="bg-blue-100 text-blue-800 font-black px-3 py-1 rounded-full text-xs sm:text-sm border border-blue-200">
+              І ознака
+            </span>
+            <button id="hint-btn"
+              class="btn-festive bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-amber-400 cursor-pointer flex items-center gap-1">
+              💡 Підказка
+            </button>
+          </div>
+
+          <h2 id="q-text" class="text-lg sm:text-2xl font-black text-slate-900 leading-snug mb-4"></h2>
+
+          <div id="hint-box" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl p-3 text-sm sm:text-base font-bold"></div>
+
+          <!-- Контейнер для SVG-схеми -->
+          <div id="q-diagram" class="w-full flex justify-center items-center bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-3 mb-5"></div>
+
+          <!-- Зона відповіді -->
+          <div id="answer-area" class="w-full"></div>
+
+          <!-- Зворотний зв'язок -->
+          <div id="feedback-box" class="hidden mt-4 rounded-2xl p-4 font-bold text-base sm:text-lg border-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ФІНАЛЬНИЙ ЕКРАН ==================== -->
+    <section id="win-screen" class="w-full hidden flex-col items-center text-center animate-pop mt-4">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 w-full max-w-2xl flex flex-col items-center border-amber-400">
+        <div class="text-5xl sm:text-6xl mb-2">🎉🏆🎄</div>
+        <h2 class="text-3xl sm:text-5xl font-black text-red-600 mb-2">Різдво врятовано!</h2>
+        <p class="text-lg sm:text-xl font-bold text-slate-700 mb-4">
+          Усі <span class="text-emerald-700 font-black">10 із 10</span> подарунків повернуто!
+          Зелений бешкетник подобрішав і теж святкує!
+        </p>
+
+        <div id="win-mascot" class="w-36 h-36 sm:w-44 sm:h-44 float-slow mb-4"></div>
+
+        <!-- Диплом рятівника -->
+        <div class="w-full bg-gradient-to-br from-amber-50 via-yellow-50 to-amber-100 border-4 border-double border-amber-500 rounded-2xl p-4 sm:p-6 mb-6 shadow-inner">
+          <div class="text-xs sm:text-sm uppercase tracking-widest font-black text-amber-700 mb-1">Почесна нагорода</div>
+          <div class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">Диплом «Рятувальник Різдва!»</div>
+          <div id="diploma-name" class="text-xl sm:text-2xl font-black text-red-600 mb-2"></div>
+          <p class="text-sm sm:text-base font-bold text-slate-700 mb-3">
+            За відмінне знання 1 та 2 ознак рівності трикутників (7 клас)!
+          </p>
+          <div class="inline-flex flex-wrap justify-center gap-3 text-sm sm:text-base font-extrabold">
+            <span class="bg-white px-4 py-1.5 rounded-full border border-amber-300 text-emerald-700">
+              🎁 Подарунків: 10/10
+            </span>
+            <span class="bg-white px-4 py-1.5 rounded-full border border-amber-300 text-blue-700">
+              🎯 Спроб: <span id="total-attempts">10</span>
+            </span>
+          </div>
+        </div>
+
+        <button id="restart-btn"
+          class="btn-festive px-8 py-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 text-white text-xl sm:text-2xl font-black shadow-[0_6px_0_#065f46] border-2 border-amber-300 cursor-pointer">
+          🔄 Зіграти ще раз
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== МОДАЛЬНЕ ВІКНО ВІДКРИТТЯ ПОДАРУНКА ==================== -->
+  <div id="gift-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center animate-pop flex flex-col items-center">
+      <div class="text-2xl sm:text-3xl font-black text-emerald-700 mb-1">Правильно! 🎉</div>
+      <p class="text-base sm:text-lg font-bold text-slate-600 mb-4">Ти повернув(-ла) подарунок №<span id="modal-gift-num">1</span>!</p>
+
+      <div class="relative w-36 h-36 flex items-center justify-center mb-4">
+        <div id="modal-toy" class="text-6xl absolute z-10 toy-pop">⭐</div>
+        <div id="modal-lid" class="absolute top-6 w-28 h-8 bg-red-600 rounded-lg border-4 border-amber-300 z-20 lid-open flex items-center justify-center">
+          <div class="w-6 h-full bg-amber-300"></div>
+        </div>
+        <div class="absolute bottom-2 w-24 h-20 bg-red-500 rounded-b-xl border-4 border-amber-300 z-10 flex items-center justify-center shadow-lg">
+          <div class="w-6 h-full bg-amber-300"></div>
+        </div>
+      </div>
+
+      <p id="modal-explain" class="text-sm sm:text-base font-bold text-slate-700 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 mb-5 w-full"></p>
+
+      <button id="next-btn"
+        class="btn-festive w-full py-3.5 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 text-white text-xl font-black shadow-[0_5px_0_#1e3a8a] border-2 border-amber-300 cursor-pointer">
+        Наступний подарунок →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ЗВУКОВІ ЕФЕКТИ (Web Audio API)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.15, 'triangle', 0);
+      playTone(659.25, 0.15, 'triangle', 0.1);
+      playTone(783.99, 0.18, 'triangle', 0.2);
+      playTone(1046.5, 0.35, 'sine', 0.32);
+    }
+
+    function sfxWrong() {
+      playTone(220, 0.18, 'sawtooth', 0, 0.08);
+      playTone(174, 0.28, 'sawtooth', 0.14, 0.08);
+    }
+
+    function sfxWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => playTone(n, 0.25, 'triangle', i * 0.12, 0.13));
+    }
+
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'Звук: ВКЛ' : 'Звук: ВИКЛ';
+    });
+
+    // =========================================================================
+    // 2. ГІРЛЯНДА
+    // =========================================================================
+    function buildGarland() {
+      const g = document.getElementById('garland');
+      const count = Math.max(12, Math.floor(window.innerWidth / 55));
+      g.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        g.appendChild(b);
+      }
+    }
+    buildGarland();
+    window.addEventListener('resize', buildGarland);
+
+    // =========================================================================
+    // 3. ЗЕЛЕНИЙ ПУХНАСТИЙ БЕШКЕТНИК (SVG з емоціями)
+    // =========================================================================
+    function getMascotSVG(mood = 'mischief') {
+      let eyes = '', mouth = '', brows = '';
+      const hat = `
+        <path d="M38,48 Q60,12 88,36 Q98,44 102,52 L34,54 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+        <ellipse cx="64" cy="52" rx="34" ry="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="104" cy="52" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      `;
+      if (mood === 'mischief') {
+        brows = `<path d="M40,66 Q50,74 58,70" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M88,66 Q78,74 70,70" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+        eyes = `<ellipse cx="50" cy="76" rx="7" ry="6" fill="#fef08a" stroke="#14532d" stroke-width="2"/><ellipse cx="78" cy="76" rx="7" ry="6" fill="#fef08a" stroke="#14532d" stroke-width="2"/><circle cx="52" cy="76" r="2.8" fill="#0f172a"/><circle cx="80" cy="76" r="2.8" fill="#0f172a"/>`;
+        mouth = `<path d="M46,96 Q64,108 82,92" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+      } else if (mood === 'surprised') {
+        brows = `<path d="M40,62 Q50,55 58,62" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M70,62 Q78,55 88,62" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+        eyes = `<circle cx="50" cy="76" r="8" fill="#ffffff" stroke="#14532d" stroke-width="2"/><circle cx="78" cy="76" r="8" fill="#ffffff" stroke="#14532d" stroke-width="2"/><circle cx="50" cy="76" r="3" fill="#0f172a"/><circle cx="78" cy="76" r="3" fill="#0f172a"/>`;
+        mouth = `<ellipse cx="64" cy="99" rx="9" ry="10" fill="#7f1d1d" stroke="#14532d" stroke-width="2.5"/>`;
+      } else if (mood === 'sad') {
+        brows = `<path d="M40,68 Q50,62 58,66" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M70,66 Q78,62 88,68" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+        eyes = `<ellipse cx="50" cy="76" rx="7" ry="6" fill="#fef08a" stroke="#14532d" stroke-width="2"/><ellipse cx="78" cy="76" rx="7" ry="6" fill="#fef08a" stroke="#14532d" stroke-width="2"/><circle cx="50" cy="78" r="2.8" fill="#0f172a"/><circle cx="78" cy="78" r="2.8" fill="#0f172a"/>`;
+        mouth = `<path d="M48,103 Q64,92 80,103" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+      } else {
+        brows = `<path d="M40,65 Q50,59 58,64" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M70,64 Q78,59 88,65" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+        eyes = `<path d="M43,76 Q50,68 57,76" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M71,76 Q78,68 85,76" stroke="#14532d" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="40" cy="86" r="5" fill="#fb7185" opacity="0.6"/><circle cx="88" cy="86" r="5" fill="#fb7185" opacity="0.6"/>`;
+        mouth = `<path d="M44,94 Q64,114 84,94" fill="#ef4444" stroke="#14532d" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+      return `
+        <svg viewBox="0 0 128 128" class="w-full h-full drop-shadow-md">
+          <path d="M28,78 Q20,66 28,58 Q24,46 38,44 Q48,30 64,34 Q80,30 90,44 Q104,46 100,58 Q108,66 100,78 Q106,96 92,106 Q78,120 64,116 Q50,120 36,106 Q22,96 28,78 Z" fill="#4ade80" stroke="#166534" stroke-width="3.5"/>
+          <path d="M38,98 Q64,112 90,98" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="64" cy="86" rx="5" ry="3.5" fill="#14532d"/>
+          ${brows}${eyes}${mouth}${hat}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 10 ПЕРЕВІРЕНИХ ЗАВДАНЬ (7 КЛАС: 1 ТА 2 ОЗНАКИ РІВНОСТІ ТРИКУТНИКІВ)
+    // =========================================================================
+    const toys = ['⭐', '🧸', '🎄', '🔔', '🚂', '❄️', '🦌', '🍪', '🎶', '👑'];
+
+    const questions = [
+      {
+        badge: 'Завдання 1 • І ознака (теорія)',
+        type: 'choice',
+        text: 'Два трикутники рівні за І ознакою, якщо…',
+        hint: 'І ознаку ще називають «сторона – кут – сторона». Кут обов’язково має бути МІЖ цими сторонами!',
+        explanation: 'Правильно! За І ознакою рівні дві сторони і кут між ними.',
+        options: [
+          'дві сторони і кут між ними одного трикутника відповідно дорівнюють двом сторонам і куту між ними другого трикутника',
+          'три кути одного трикутника відповідно дорівнюють трьом кутам другого трикутника',
+          'сторона і два прилеглих до неї кути одного трикутника дорівнюють стороні і двом кутам другого',
+          'дві сторони і будь-який кут одного трикутника дорівнюють двом сторонам і куту другого'
+        ],
+        answer: 'дві сторони і кут між ними одного трикутника відповідно дорівнюють двом сторонам і куту між ними другого трикутника',
+        svg: `
+          <svg viewBox="0 0 320 120" class="w-full max-w-[320px] h-auto">
+            <!-- ΔABC -->
+            <polygon points="30,98 135,98 75,26" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="48" y1="60" x2="58" y2="66" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="80" y1="92" x2="80" y2="104" stroke="#059669" stroke-width="2.5"/>
+            <line x1="86" y1="92" x2="86" y2="104" stroke="#059669" stroke-width="2.5"/>
+            <path d="M52,98 A22,22 0 0,0 44,81" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <!-- ΔA₁B₁C₁ -->
+            <polygon points="185,98 290,98 230,26" fill="#dcfce7" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="203" y1="60" x2="213" y2="66" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="235" y1="92" x2="235" y2="104" stroke="#059669" stroke-width="2.5"/>
+            <line x1="241" y1="92" x2="241" y2="104" stroke="#059669" stroke-width="2.5"/>
+            <path d="M207,98 A22,22 0 0,0 199,81" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <text x="160" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">=</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 2 • Визнач ознаку',
+        type: 'choice',
+        text: 'На малюнку ΔABC і ΔKMN: AB = KM = 5 см, AC = KN = 7 см, ∠A = ∠K = 60°. За якою ознакою рівні трикутники?',
+        hint: 'Порахуй, скільки рівних сторін і скільки кутів позначено на малюнку. Чи лежить кут між сторонами?',
+        explanation: 'Тут рівні дві сторони (5 см і 7 см) та кут 60° між ними — це І ознака!',
+        options: [
+          'За І ознакою (за двома сторонами і кутом між ними)',
+          'За ІІ ознакою (за стороною і двома прилеглими кутами)',
+          'Трикутники не рівні',
+          'За трьома кутами'
+        ],
+        answer: 'За І ознакою (за двома сторонами і кутом між ними)',
+        svg: `
+          <svg viewBox="0 0 340 135" class="w-full max-w-[340px] h-auto">
+            <!-- ΔABC -->
+            <polygon points="35,108 145,108 75,28" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="20" y="114" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="150" y="114" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="70" y="20" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="22" y="64" font-size="12" font-weight="800" fill="#dc2626">5 см</text>
+            <text x="75" y="126" font-size="12" font-weight="800" fill="#059669">7 см</text>
+            <path d="M58,108 A23,23 0 0,0 50,90" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <text x="58" y="96" font-size="11" font-weight="800" fill="#b45309">60°</text>
+            <!-- ΔKMN -->
+            <polygon points="195,108 305,108 235,28" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="180" y="114" font-size="14" font-weight="900" fill="#1e293b">K</text>
+            <text x="310" y="114" font-size="14" font-weight="900" fill="#1e293b">N</text>
+            <text x="230" y="20" font-size="14" font-weight="900" fill="#1e293b">M</text>
+            <text x="182" y="64" font-size="12" font-weight="800" fill="#dc2626">5 см</text>
+            <text x="235" y="126" font-size="12" font-weight="800" fill="#059669">7 см</text>
+            <path d="M218,108 A23,23 0 0,0 210,90" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <text x="218" y="96" font-size="11" font-weight="800" fill="#b45309">60°</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 3 • Визнач ознаку',
+        type: 'choice',
+        text: 'На малюнку ΔABC і ΔDEF: ∠A = ∠D = 40°, ∠B = ∠E = 75°, AB = DE = 6 см. За якою ознакою рівні трикутники?',
+        hint: 'Тут дано одну сторону і два кути, які прилягають до неї (на її кінцях).',
+        explanation: 'Одна сторона (6 см) і два прилеглі до неї кути (40° і 75°) — це ІІ ознака рівності трикутників!',
+        options: [
+          'За І ознакою (за двома сторонами і кутом між ними)',
+          'За ІІ ознакою (за стороною і двома прилеглими до неї кутами)',
+          'Трикутники не рівні',
+          'За двома сторонами'
+        ],
+        answer: 'За ІІ ознакою (за стороною і двома прилеглими до неї кутами)',
+        svg: `
+          <svg viewBox="0 0 340 135" class="w-full max-w-[340px] h-auto">
+            <!-- ΔABC -->
+            <polygon points="35,108 145,108 98,28" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="20" y="114" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="150" y="114" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="92" y="20" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="74" y="126" font-size="12" font-weight="900" fill="#dc2626">6 см</text>
+            <text x="53" y="99" font-size="11" font-weight="800" fill="#b45309">40°</text>
+            <text x="115" y="99" font-size="11" font-weight="800" fill="#7e22ce">75°</text>
+            <path d="M58,108 A23,23 0 0,0 52,94" fill="none" stroke="#d97706" stroke-width="2.2"/>
+            <path d="M124,108 A21,21 0 0,1 134,89" fill="none" stroke="#7e22ce" stroke-width="2.2"/>
+            <!-- ΔDEF -->
+            <polygon points="195,108 305,108 258,28" fill="#fce7f3" stroke="#db2777" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="180" y="114" font-size="14" font-weight="900" fill="#1e293b">D</text>
+            <text x="310" y="114" font-size="14" font-weight="900" fill="#1e293b">E</text>
+            <text x="253" y="20" font-size="14" font-weight="900" fill="#1e293b">F</text>
+            <text x="234" y="126" font-size="12" font-weight="900" fill="#dc2626">6 см</text>
+            <text x="213" y="99" font-size="11" font-weight="800" fill="#b45309">40°</text>
+            <text x="275" y="99" font-size="11" font-weight="800" fill="#7e22ce">75°</text>
+            <path d="M218,108 A23,23 0 0,0 212,94" fill="none" stroke="#d97706" stroke-width="2.2"/>
+            <path d="M284,108 A21,21 0 0,1 294,89" fill="none" stroke="#7e22ce" stroke-width="2.2"/>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 4 • Введи число',
+        type: 'input',
+        text: 'Дано ΔABC = ΔMNP (за І ознакою). Відомо, що AB = 8 см, ∠A = 50°, AC = 11 см. Знайдіть довжину сторони MP (у см).',
+        hint: 'У рівних трикутниках ΔABC = ΔMNP відповідні літери стоять на однакових місцях: A↔M, B↔N, C↔P. Отже MP відповідає стороні AC!',
+        explanation: 'Оскільки ΔABC = ΔMNP, відповідна сторона MP = AC = 11 см.',
+        answer: '11',
+        placeholder: 'Введи число',
+        svg: `
+          <svg viewBox="0 0 340 130" class="w-full max-w-[340px] h-auto">
+            <polygon points="35,104 145,104 75,26" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="20" y="110" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="150" y="110" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="70" y="18" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="24" y="64" font-size="12" font-weight="800" fill="#166534">8 см</text>
+            <text x="72" y="122" font-size="12" font-weight="900" fill="#0f766e">11 см</text>
+            <text x="54" y="96" font-size="11" font-weight="800" fill="#b45309">50°</text>
+            <text x="169" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">=</text>
+            <polygon points="195,104 305,104 235,26" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="178" y="110" font-size="14" font-weight="900" fill="#1e293b">M</text>
+            <text x="310" y="110" font-size="14" font-weight="900" fill="#1e293b">P</text>
+            <text x="230" y="18" font-size="14" font-weight="900" fill="#1e293b">N</text>
+            <text x="228" y="122" font-size="13" font-weight="900" fill="#dc2626">MP = ?</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 5 • Вертикальні кути',
+        type: 'choice',
+        text: 'Відрізки AC і BD перетинаються в точці O, причому AO = OC, BO = OD. Який елемент дозволяє стверджувати, що ΔAOB = ΔCOD за І ознакою?',
+        hint: 'Два відрізки, що перетинаються, утворюють у точці O пару рівних кутів, які розташовані один навпроти одного.',
+        explanation: 'Кути ∠AOB і ∠COD — вертикальні, тому вони рівні! Тоді маємо дві сторони та кут між ними.',
+        options: [
+          '∠AOB = ∠COD (як вертикальні кути)',
+          'AB = CD (за умовою)',
+          '∠A = ∠B (як суміжні кути)',
+          'AO = BD (за побудовою)'
+        ],
+        answer: '∠AOB = ∠COD (як вертикальні кути)',
+        svg: `
+          <svg viewBox="0 0 280 140" class="w-full max-w-[280px] h-auto">
+            <polygon points="45,25 45,115 140,70" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="235,25 235,115 140,70" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="28" y="25" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="28" y="124" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="135" y="55" font-size="14" font-weight="900" fill="#dc2626">O</text>
+            <text x="242" y="124" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="242" y="25" font-size="14" font-weight="900" fill="#1e293b">D</text>
+            <path d="M120,61 A22,22 0 0,0 120,79" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+            <path d="M160,61 A22,22 0 0,1 160,79" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 6 • Введи число (градуси)',
+        type: 'input',
+        text: 'Дано ΔABC = ΔKLM (за ІІ ознакою). Відомо, що AC = 9 см, ∠A = 45°, ∠C = 65°. Знайдіть градусну міру кута M (лише число).',
+        hint: 'Подивись на відповідність вершин у записі ΔABC = ΔKLM: A↔K, B↔L, C↔M.',
+        explanation: 'Кут M відповідає куту C у рівних трикутниках, тому ∠M = ∠C = 65°.',
+        answer: '65',
+        placeholder: 'Введи градусну міру',
+        svg: `
+          <svg viewBox="0 0 340 130" class="w-full max-w-[340px] h-auto">
+            <polygon points="30,104 145,104 92,26" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="15" y="110" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="150" y="110" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="87" y="18" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="72" y="122" font-size="12" font-weight="800" fill="#6b21a8">9 см</text>
+            <text x="48" y="96" font-size="11" font-weight="800" fill="#b45309">45°</text>
+            <text x="115" y="96" font-size="11" font-weight="900" fill="#0f766e">65°</text>
+            <text x="169" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">=</text>
+            <polygon points="195,104 310,104 257,26" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="178" y="110" font-size="14" font-weight="900" fill="#1e293b">K</text>
+            <text x="315" y="110" font-size="14" font-weight="900" fill="#1e293b">M</text>
+            <text x="252" y="18" font-size="14" font-weight="900" fill="#1e293b">L</text>
+            <text x="270" y="96" font-size="12" font-weight="900" fill="#dc2626">∠M = ?</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 7 • Спільна сторона',
+        type: 'choice',
+        text: 'У трикутниках ΔABD і ΔCBD є спільна сторона BD, а також AB = CB і ∠ABD = ∠CBD. Чому трикутники рівні?',
+        hint: 'Спільна сторона BD автоматично рівна сама собі! Тепер подивись: є AB = CB, BD — спільна і кут між ними.',
+        explanation: 'Дві сторони (AB = CB і спільна сторона BD) та кут між ними ∠ABD = ∠CBD — це І ознака!',
+        options: [
+          'За І ознакою (дві сторони і кут між ними, де BD — спільна сторона)',
+          'За ІІ ознакою (сторона і два прилеглі кути)',
+          'Трикутники не рівні',
+          'За трьома сторонами'
+        ],
+        answer: 'За І ознакою (дві сторони і кут між ними, де BD — спільна сторона)',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+            <polygon points="130,20 40,115 130,115" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="130,20 220,115 130,115" fill="#dcfce7" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="130" y1="20" x2="130" y2="115" stroke="#dc2626" stroke-width="3.5"/>
+            <text x="125" y="13" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="24" y="122" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="125" y="133" font-size="14" font-weight="900" fill="#dc2626">D</text>
+            <text x="225" y="122" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <path d="M114,38 A24,24 0 0,0 130,44" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <path d="M130,44 A24,24 0 0,0 146,38" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 8 • Периметр (введи число)',
+        type: 'input',
+        text: 'ΔABC = ΔDEF. Периметр ΔABC дорівнює 24 см. Сторони DE = 7 см, EF = 8 см. Знайдіть довжину сторони AC (у см).',
+        hint: 'Рівні трикутники мають рівні периметри! Отже периметр ΔDEF також 24 см. Знайди третю сторону DF.',
+        explanation: 'DF = 24 − 7 − 8 = 9 см. Оскільки ΔABC = ΔDEF, то AC = DF = 9 см.',
+        answer: '9',
+        placeholder: 'Введи число',
+        svg: `
+          <svg viewBox="0 0 340 125" class="w-full max-w-[340px] h-auto">
+            <polygon points="35,100 140,100 80,25" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="64" y="75" font-size="12" font-weight="900" fill="#854d0e">P = 24</text>
+            <text x="68" y="118" font-size="13" font-weight="900" fill="#dc2626">AC = ?</text>
+            <text x="169" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">=</text>
+            <polygon points="195,100 300,100 240,25" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="190" y="62" font-size="12" font-weight="800" fill="#166534">7 см</text>
+            <text x="274" y="62" font-size="12" font-weight="800" fill="#166534">8 см</text>
+            <text x="225" y="118" font-size="12" font-weight="800" fill="#166534">DF = ?</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 9 • Перевірка на уважність!',
+        type: 'choice',
+        text: 'У ΔABC і ΔMNK: AB = MN = 6 см, BC = NK = 8 см, ∠A = ∠M = 50°. Чи можна стверджувати, що ΔABC = ΔMNK за І ознакою?',
+        hint: 'Подивись на кут ∠A — між якими сторонами він лежить? Між AB і AC, а НЕ між AB і BC!',
+        explanation: 'Ні! Для І ознаки кут має бути МІЖ даними сторонами (∠B = ∠N), а кути ∠A і ∠M лежать не між ними.',
+        options: [
+          'Ні, бо кути ∠A і ∠M не лежать між цими сторонами',
+          'Так, бо є дві рівні сторони та один рівний кут',
+          'Так, за ІІ ознакою',
+          'Ні, бо сторони занадто короткі'
+        ],
+        answer: 'Ні, бо кути ∠A і ∠M не лежать між цими сторонами',
+        svg: `
+          <svg viewBox="0 0 340 135" class="w-full max-w-[340px] h-auto">
+            <polygon points="35,108 145,108 82,28" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="20" y="114" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="77" y="20" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="150" y="114" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="28" y="66" font-size="12" font-weight="800" fill="#991b1b">6 см</text>
+            <text x="116" y="66" font-size="12" font-weight="800" fill="#991b1b">8 см</text>
+            <text x="53" y="99" font-size="11" font-weight="900" fill="#b45309">50°</text>
+            <text x="169" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">?</text>
+            <polygon points="195,108 305,108 242,28" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="178" y="114" font-size="14" font-weight="900" fill="#1e293b">M</text>
+            <text x="237" y="20" font-size="14" font-weight="900" fill="#1e293b">N</text>
+            <text x="310" y="114" font-size="14" font-weight="900" fill="#1e293b">K</text>
+            <text x="188" y="66" font-size="12" font-weight="800" fill="#991b1b">6 см</text>
+            <text x="276" y="66" font-size="12" font-weight="800" fill="#991b1b">8 см</text>
+            <text x="213" y="99" font-size="11" font-weight="900" fill="#b45309">50°</text>
+          </svg>
+        `
+      },
+      {
+        badge: 'Завдання 10 • Фінальне випробування!',
+        type: 'choice',
+        text: 'У ΔABC і ΔDEF сторона AC = DF = 10 см, ∠A = ∠D = 35°, ∠C = ∠F = 70°. Знайдіть кут ∠E.',
+        hint: 'Трикутники рівні за ІІ ознакою! Сума кутів у трикутнику дорівнює 180°, отже ∠E = 180° − 35° − 70°.',
+        explanation: '∠E = 180° − (35° + 70°) = 180° − 105° = 75°! Останній подарунок повернуто!',
+        options: ['65°', '70°', '75°', '85°'],
+        answer: '75°',
+        svg: `
+          <svg viewBox="0 0 340 135" class="w-full max-w-[340px] h-auto">
+            <polygon points="30,108 145,108 98,28" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="15" y="114" font-size="14" font-weight="900" fill="#1e293b">A</text>
+            <text x="150" y="114" font-size="14" font-weight="900" fill="#1e293b">C</text>
+            <text x="92" y="20" font-size="14" font-weight="900" fill="#1e293b">B</text>
+            <text x="70" y="126" font-size="12" font-weight="800" fill="#166534">10 см</text>
+            <text x="50" y="99" font-size="11" font-weight="800" fill="#b45309">35°</text>
+            <text x="115" y="99" font-size="11" font-weight="800" fill="#0f766e">70°</text>
+            <text x="169" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">=</text>
+            <polygon points="195,108 310,108 263,28" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="180" y="114" font-size="14" font-weight="900" fill="#1e293b">D</text>
+            <text x="315" y="114" font-size="14" font-weight="900" fill="#1e293b">F</text>
+            <text x="258" y="20" font-size="14" font-weight="900" fill="#1e293b">E</text>
+            <text x="235" y="126" font-size="12" font-weight="800" fill="#1e3a8a">10 см</text>
+            <text x="242" y="54" font-size="12" font-weight="900" fill="#dc2626">∠E = ?</text>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 5. ЛОГІКА ГРИ ТА НАВІГАЦІЯ
+    // =========================================================================
+    let currentIndex = 0;
+    let giftsUnlocked = 0;
+    let totalAttempts = 0;
+    let playerName = '';
+
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const winScreen = document.getElementById('win-screen');
+    const giftModal = document.getElementById('gift-modal');
+
+    document.getElementById('start-mascot').innerHTML = getMascotSVG('mischief');
+    document.getElementById('win-mascot').innerHTML = getMascotSVG('happy');
+
+    function renderGiftIcons() {
+      const row = document.getElementById('gift-icons-row');
+      row.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const div = document.createElement('div');
+        const unlocked = i < giftsUnlocked;
+        div.className = `aspect-square rounded-xl flex items-center justify-center text-base sm:text-xl transition-all duration-300 border-2 ${
+          unlocked
+            ? 'bg-amber-300 border-white shadow-[0_0_12px_rgba(251,191,36,0.9)] scale-105'
+            : 'bg-slate-800/80 border-slate-600 opacity-60'
+        }`;
+        div.textContent = unlocked ? toys[i] : '🎁';
+        row.appendChild(div);
+      }
+      document.getElementById('gift-counter').textContent = `Подарунків: ${giftsUnlocked}/10`;
+      document.getElementById('progress-bar').style.width = `${giftsUnlocked * 10}%`;
+    }
+
+    function updateGameMascot(mood, text) {
+      document.getElementById('game-mascot').innerHTML = getMascotSVG(mood);
+      document.getElementById('mascot-speech').textContent = text;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      document.getElementById('current-q-num').textContent = currentIndex + 1;
+      document.getElementById('q-badge').textContent = q.badge;
+      document.getElementById('q-text').textContent = q.text;
+      document.getElementById('q-diagram').innerHTML = q.svg;
+
+      const hintBox = document.getElementById('hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = '💡 Підказка: ' + q.hint;
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      const area = document.getElementById('answer-area');
+      area.innerHTML = '';
+
+      if (q.type === 'choice') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 gap-3';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-festive w-full py-3.5 px-4 rounded-2xl bg-sky-100 hover:bg-sky-200 text-slate-900 font-extrabold text-base sm:text-lg text-left border-2 border-sky-300 shadow-[0_4px_0_#93c5fd] cursor-pointer';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => checkAnswer(opt));
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else {
+        const form = document.createElement('form');
+        form.className = 'flex flex-col sm:flex-row gap-3';
+        form.innerHTML = `
+          <input id="numeric-input" type="text" inputmode="decimal" autocomplete="off"
+            placeholder="${q.placeholder}"
+            class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-sky-300 focus:border-blue-500 focus:outline-none text-xl font-black text-slate-900 text-center sm:text-left bg-white shadow-inner"/>
+          <button type="submit"
+            class="btn-festive px-7 py-3.5 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 text-white text-xl font-black shadow-[0_4px_0_#1e3a8a] border-2 border-amber-300 cursor-pointer">
+            Перевірити ✅
+          </button>
+        `;
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('numeric-input').value.trim().replace(',', '.');
+          if (!val) return;
+          checkAnswer(val);
+        });
+        area.appendChild(form);
+      }
+
+      const card = document.getElementById('question-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+
+      if (giftsUnlocked < 4) updateGameMascot('mischief', '«Хе-хе, не забереш усі подарунки!»');
+      else if (giftsUnlocked < 8) updateGameMascot('surprised', '«Ого! Ти справді знаєш геометрію?!»');
+      else updateGameMascot('sad', '«Гаразд-гаразд, вже майже все віддав...»');
+    }
+
+    function checkAnswer(userAnswer) {
+      const q = questions[currentIndex];
+      totalAttempts++;
+      const isCorrect = userAnswer.toString().trim().toLowerCase() === q.answer.toString().trim().toLowerCase();
+      const feedbackBox = document.getElementById('feedback-box');
+      const card = document.getElementById('question-card');
+
+      if (isCorrect) {
+        sfxCorrect();
+        giftsUnlocked++;
+        renderGiftIcons();
+        updateGameMascot('surprised', '«Йой! Ще один подарунок повернуто!»');
+
+        document.getElementById('modal-gift-num').textContent = giftsUnlocked;
+        document.getElementById('modal-toy').textContent = toys[giftsUnlocked - 1];
+        document.getElementById('modal-explain').textContent = '✨ ' + q.explanation;
+
+        const lid = document.getElementById('modal-lid');
+        const toy = document.getElementById('modal-toy');
+        lid.classList.remove('lid-open');
+        toy.classList.remove('toy-pop');
+        void lid.offsetWidth;
+        lid.classList.add('lid-open');
+        toy.classList.add('toy-pop');
+
+        giftModal.classList.remove('hidden');
+        giftModal.classList.add('flex');
+      } else {
+        sfxWrong();
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+
+        updateGameMascot('mischief', '«Ха! Спробуй ще раз!»');
+        feedbackBox.className = 'mt-4 rounded-2xl p-4 font-bold text-base sm:text-lg border-2 bg-red-50 border-red-300 text-red-800';
+        feedbackBox.innerHTML = '❌ Поки що неправильно. Спробуй ще раз або натисни «Підказка»!';
+        feedbackBox.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      document.getElementById('hint-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      giftModal.classList.add('hidden');
+      giftModal.classList.remove('flex');
+      currentIndex++;
+      if (currentIndex >= questions.length) showWinScreen();
+      else renderQuestion();
+    });
+
+    function showWinScreen() {
+      gameScreen.classList.add('hidden');
+      winScreen.classList.remove('hidden');
+      winScreen.classList.add('flex');
+      document.getElementById('total-attempts').textContent = totalAttempts;
+      document.getElementById('diploma-name').textContent = playerName ? `Нагороджується: ${playerName}!` : 'Нагороджується справжній герой!';
+      sfxWin();
+      startConfetti();
+    }
+
+    function startGame() {
+      playerName = document.getElementById('player-name').value.trim();
+      currentIndex = 0;
+      giftsUnlocked = 0;
+      totalAttempts = 0;
+      stopConfetti();
+      startScreen.classList.add('hidden');
+      winScreen.classList.add('hidden');
+      winScreen.classList.remove('flex');
+      gameScreen.classList.remove('hidden');
+      gameScreen.classList.add('flex');
+      renderGiftIcons();
+      renderQuestion();
+    }
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      getAudioCtx();
+      startGame();
+    });
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+
+    // =========================================================================
+    // 6. АНІМОВАНИЙ СНІГ (Canvas)
+    // =========================================================================
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    resizeSnow();
+    window.addEventListener('resize', resizeSnow);
+
+    for (let i = 0; i < 85; i++) {
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 3.2 + 1.2,
+        d: Math.random() * 1.1 + 0.4,
+        drift: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      snowCtx.beginPath();
+      for (const f of flakes) {
+        snowCtx.moveTo(f.x, f.y);
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      snowCtx.fill();
+      requestAnimationFrame(animateSnow);
+    }
+
+    // =========================================================================
+    // 7. КОНФЕТІ ДЛЯ ФІНАЛЬНОГО ЕКРАНУ (Canvas)
+    // =========================================================================
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+    resizeConfetti();
+    window.addEventListener('resize', resizeConfetti);
+
+    function startConfetti() {
+      confettiPieces = [];
+      const colors = ['#ef4444', '#fbbf24', '#22c55e', '#38bdf8', '#a855f7', '#ffffff'];
+      for (let i = 0; i < 140; i++) {
+        confettiPieces.push({
+          x: Math.random() * confCanvas.width,
+          y: Math.random() * confCanvas.height - confCanvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.random() * 3 + 2,
+          vx: Math.random() * 2 - 1,
+          rot: Math.random() * 360,
+          vrot: Math.random() * 6 - 3
+        });
+      }
+      function loop() {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        for (const p of confettiPieces) {
+          confCtx.save();
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confCtx.restore();
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          if (p.y > confCanvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * confCanvas.width;
+          }
+        }
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+
+    window.onload = function () {
+      animateSnow();
+    };
+  </script>
+</body>
+</html>
